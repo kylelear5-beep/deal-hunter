@@ -25,7 +25,7 @@ e = html.escape
 
 CSS = """
 :root{color-scheme:light dark;
-  --bg:#dfe6fa;--bg-glow1:rgba(37,99,235,.50);--bg-glow2:rgba(147,51,234,.40);--bg-glow3:rgba(255,153,0,.38);--surface:#fff;--surface-2:#f1f3f6;--text:#0b1220;--muted:#4a5568;--line:#dde1e7;
+  --bg:#d6e0ff;--bg-glow1:rgba(37,99,235,.70);--bg-glow2:rgba(147,51,234,.60);--bg-glow3:rgba(255,153,0,.55);--surface:#fff;--surface-2:#f1f3f6;--text:#0b1220;--muted:#4a5568;--line:#dde1e7;
   --accent:#2563eb;--accent-h:#1d4ed8;--accent-text:#1d4ed8;--accent-soft:#e8efff;
   --save-bg:#fde68a;--save-text:#3b2500;--tg-bg:#e3f3fc;--tg-text:#0b4f72;
   --amz:#ff9900;--amz-ink:#131921;--amz-soft:#fff3df;--glow1:rgba(37,99,235,.22);--glow2:rgba(124,58,237,.18);--glow3:rgba(255,153,0,.16);
@@ -35,7 +35,7 @@ CSS = """
   --font:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace}
 @media (prefers-color-scheme:dark){:root{
-  --bg:#070b1a;--bg-glow1:rgba(37,99,235,.50);--bg-glow2:rgba(147,51,234,.42);--bg-glow3:rgba(255,153,0,.22);--surface:#121826;--surface-2:#1a2233;--text:#e8edf5;--muted:#a3adbf;--line:#263045;
+  --bg:#0a1030;--bg-glow1:rgba(37,99,235,.75);--bg-glow2:rgba(147,51,234,.65);--bg-glow3:rgba(255,153,0,.40);--surface:#121826;--surface-2:#1a2233;--text:#e8edf5;--muted:#a3adbf;--line:#263045;
   --accent:#2563eb;--accent-h:#3b74f0;--accent-text:#8ab4ff;--accent-soft:#172442;
   --save-bg:#3a2a05;--save-text:#fcd34d;--tg-bg:#0f2a3a;--tg-text:#8fd3f5;
   --amz-soft:#2a1d07;--glow1:rgba(59,130,246,.28);--glow2:rgba(139,92,246,.24);--glow3:rgba(255,153,0,.14);--grid:rgba(255,255,255,.045);
@@ -45,9 +45,9 @@ CSS = """
 html{scroll-padding-top:150px}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 var(--font);-webkit-font-smoothing:antialiased;position:relative}
 body::before{content:"";position:fixed;inset:-18%;z-index:-1;pointer-events:none;
-  background:radial-gradient(900px 600px at -5% -10%,var(--bg-glow1),transparent 65%),
-    radial-gradient(800px 560px at 105% 5%,var(--bg-glow2),transparent 65%),
-    radial-gradient(900px 600px at 50% 115%,var(--bg-glow3),transparent 65%)}
+  background:radial-gradient(ellipse 90% 60% at 0% 0%,var(--bg-glow1),transparent 70%),
+    radial-gradient(ellipse 90% 60% at 100% 35%,var(--bg-glow2),transparent 70%),
+    radial-gradient(ellipse 100% 60% at 40% 100%,var(--bg-glow3),transparent 70%)}
 @keyframes glowdrift{0%{transform:translate3d(-4%,-3%,0) rotate(0deg) scale(1)}50%{transform:translate3d(3%,4%,0) rotate(4deg) scale(1.08)}100%{transform:translate3d(5%,-3%,0) rotate(-3deg) scale(1.04)}}
 @media (prefers-reduced-motion:no-preference){body::before{animation:glowdrift 40s ease-in-out infinite alternate;will-change:transform}}
 a{color:var(--accent-text)}
