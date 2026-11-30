@@ -44,10 +44,12 @@ CSS = """
 *{box-sizing:border-box}
 html{scroll-padding-top:150px}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 var(--font);-webkit-font-smoothing:antialiased;position:relative}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+body::before{content:"";position:fixed;inset:-18%;z-index:-1;pointer-events:none;
   background:radial-gradient(900px 600px at -5% -10%,var(--bg-glow1),transparent 65%),
     radial-gradient(800px 560px at 105% 5%,var(--bg-glow2),transparent 65%),
     radial-gradient(900px 600px at 50% 115%,var(--bg-glow3),transparent 65%)}
+@keyframes glowdrift{0%{transform:translate3d(-4%,-3%,0) rotate(0deg) scale(1)}50%{transform:translate3d(3%,4%,0) rotate(4deg) scale(1.08)}100%{transform:translate3d(5%,-3%,0) rotate(-3deg) scale(1.04)}}
+@media (prefers-reduced-motion:no-preference){body::before{animation:glowdrift 40s ease-in-out infinite alternate;will-change:transform}}
 a{color:var(--accent-text)}
 :focus-visible{outline:3px solid var(--accent-text);outline-offset:2px;border-radius:8px}
 .wrap{max-width:1200px;margin:0 auto;padding:0 16px}
