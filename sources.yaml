@@ -30,6 +30,11 @@ rss:
   - https://slickdeals.net/newsearch.php?q=motorcycle+battery&searcharea=deals&searchin=first&rss=1
   - https://slickdeals.net/newsearch.php?q=j%26p+cycles&searcharea=deals&searchin=first&rss=1
   - https://slickdeals.net/newsearch.php?q=partzilla&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=motorcycle+helmet+DOT&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=motorcycle+bluetooth+intercom&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=motorcycle+battery+tender&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=motorcycle+paddock+stand&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=motorcycle+tire+set&searcharea=deals&searchin=first&rss=1
   - https://slickdeals.net/newsearch.php?q=auto+parts&searcharea=deals&searchin=first&rss=1
   - https://slickdeals.net/newsearch.php?q=brake+pads&searcharea=deals&searchin=first&rss=1
   - https://slickdeals.net/newsearch.php?q=spark+plugs&searcharea=deals&searchin=first&rss=1
@@ -41,6 +46,14 @@ rss:
   - https://slickdeals.net/newsearch.php?q=napa&searcharea=deals&searchin=first&rss=1
   - https://slickdeals.net/newsearch.php?q=summit+racing&searcharea=deals&searchin=first&rss=1
   - https://slickdeals.net/newsearch.php?q=weathertech&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=OBD2+scanner+bluetooth&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=LED+headlight+bulbs&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=tonneau+cover+truck&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=floor+jack+3+ton&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=dash+cam+4K&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=jump+starter+lithium&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=auto+parts+promo+code&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=ebay+motors+coupon&searcharea=deals&searchin=first&rss=1
 
   # Vintage & classic parts searches
   - https://slickdeals.net/newsearch.php?q=carburetor&searcharea=deals&searchin=first&rss=1
@@ -48,6 +61,16 @@ rss:
   - https://slickdeals.net/newsearch.php?q=restoration&searcharea=deals&searchin=first&rss=1
   - https://slickdeals.net/newsearch.php?q=vintage+motorcycle&searcharea=deals&searchin=first&rss=1
   - https://slickdeals.net/newsearch.php?q=hot+rod&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=4+barrel+carburetor&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=HEI+distributor&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=classic+car+gauges&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=muscle+car+parts&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=vintage+motorcycle+tank&searcharea=deals&searchin=first&rss=1
+
+  # Seasonal: these only return much during the sale itself. Harmless the rest of
+  # the year (an empty feed costs one request), so they are left in for next time.
+  - https://slickdeals.net/newsearch.php?q=cyber+monday+motorcycle&searcharea=deals&searchin=first&rss=1
+  - https://slickdeals.net/newsearch.php?q=cyber+monday+auto+parts&searcharea=deals&searchin=first&rss=1
 
   # Astro & optics searches
   - https://slickdeals.net/newsearch.php?q=telescope&searcharea=deals&searchin=first&rss=1
