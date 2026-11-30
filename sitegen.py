@@ -25,7 +25,7 @@ e = html.escape
 
 CSS = """
 :root{color-scheme:light dark;
-  --bg:#dfe6fa;--bg-glow1:rgba(37,99,235,.50);--bg-glow2:rgba(147,51,234,.40);--bg-glow3:rgba(255,153,0,.38);--surface:#fff;--surface-2:#f1f3f6;--text:#0b1220;--muted:#4a5568;--line:#dde1e7;
+  --bg:#dfe6fa;--pattern-o:.55;--bg-glow1:rgba(37,99,235,.50);--bg-glow2:rgba(147,51,234,.40);--bg-glow3:rgba(255,153,0,.38);--surface:#fff;--surface-2:#f1f3f6;--text:#0b1220;--muted:#4a5568;--line:#dde1e7;
   --accent:#2563eb;--accent-h:#1d4ed8;--accent-text:#1d4ed8;--accent-soft:#e8efff;
   --save-bg:#fde68a;--save-text:#3b2500;--tg-bg:#e3f3fc;--tg-text:#0b4f72;
   --amz:#ff9900;--amz-ink:#131921;--amz-soft:#fff3df;--glow1:rgba(37,99,235,.22);--glow2:rgba(124,58,237,.18);--glow3:rgba(255,153,0,.16);
@@ -35,7 +35,7 @@ CSS = """
   --font:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace}
 @media (prefers-color-scheme:dark){:root{
-  --bg:#070b1a;--bg-glow1:rgba(37,99,235,.50);--bg-glow2:rgba(147,51,234,.42);--bg-glow3:rgba(255,153,0,.22);--surface:#121826;--surface-2:#1a2233;--text:#e8edf5;--muted:#a3adbf;--line:#263045;
+  --bg:#070b1a;--pattern-o:.4;--bg-glow1:rgba(37,99,235,.50);--bg-glow2:rgba(147,51,234,.42);--bg-glow3:rgba(255,153,0,.22);--surface:#121826;--surface-2:#1a2233;--text:#e8edf5;--muted:#a3adbf;--line:#263045;
   --accent:#2563eb;--accent-h:#3b74f0;--accent-text:#8ab4ff;--accent-soft:#172442;
   --save-bg:#3a2a05;--save-text:#fcd34d;--tg-bg:#0f2a3a;--tg-text:#8fd3f5;
   --amz-soft:#2a1d07;--glow1:rgba(59,130,246,.28);--glow2:rgba(139,92,246,.24);--glow3:rgba(255,153,0,.14);--grid:rgba(255,255,255,.045);
@@ -48,6 +48,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(900px 600px at -5% -10%,var(--bg-glow1),transparent 65%),
     radial-gradient(800px 560px at 105% 5%,var(--bg-glow2),transparent 65%),
     radial-gradient(900px 600px at 50% 115%,var(--bg-glow3),transparent 65%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:var(--pattern-o);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260' fill='none' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'%3E%3Cg stroke='%232563eb' opacity='.55'%3E%3Cpath d='M62 38 40 60a6 6 0 0 0 0 8l22 22h30V38Z' transform='rotate%28-20 66 64%29'/%3E%3Ccircle cx='78' cy='52' r='4'/%3E%3C/g%3E%3Cg stroke='%239333ea' opacity='.5'%3E%3Ccircle cx='182' cy='70' r='7'/%3E%3Ccircle cx='206' cy='100' r='7'/%3E%3Cpath d='m210 64-32 42'/%3E%3C/g%3E%3Cg stroke='%23ff9900' opacity='.6'%3E%3Cpath d='m70 176 7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2Z'/%3E%3C/g%3E%3Cg stroke='%230891b2' opacity='.5'%3E%3Cpath d='M168 172h44v34h-44zM168 184h44M190 172v34'/%3E%3C/g%3E%3Cg fill='%232563eb' stroke='none' opacity='.35'%3E%3Ccircle cx='130' cy='130' r='3'/%3E%3Ccircle cx='20' cy='230' r='3'/%3E%3Ccircle cx='240' cy='20' r='3'/%3E%3C/g%3E%3C/svg%3E");background-size:260px 260px;-webkit-mask-image:radial-gradient(ellipse at 50% 40%,transparent 25%,#000 75%);mask-image:radial-gradient(ellipse at 50% 40%,transparent 25%,#000 75%)}
 a{color:var(--accent-text)}
 :focus-visible{outline:3px solid var(--accent-text);outline-offset:2px;border-radius:8px}
 .wrap{max-width:1200px;margin:0 auto;padding:0 16px}
@@ -234,10 +235,21 @@ footer{background:var(--surface);border-top:1px solid var(--line);margin-top:36p
 .card.amz .btn:hover{background:#ffad33}
 .amzbadge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:7px;background:var(--amz);color:var(--amz-ink);
   font-weight:700;font-size:13px}
-.amz-strip{margin:0 0 22px;padding:16px;border-radius:18px;border:2px solid var(--amz);
-  background:linear-gradient(135deg,var(--amz-soft),var(--surface) 60%)}
-.amz-strip h2{margin:0 0 2px;display:flex;align-items:center;gap:10px}
-.amz-strip .lead{margin-bottom:12px}
+.amz-strip{position:relative;isolation:isolate;overflow:hidden;margin:0 0 24px;padding:20px;border-radius:20px;
+  background:#131921;color:#fff;border:2px solid var(--amz);
+  box-shadow:0 0 0 6px rgba(255,153,0,.18),0 24px 60px -22px rgba(255,153,0,.75)}
+.amz-strip::before{content:"";position:absolute;z-index:-1;right:-120px;top:-160px;width:460px;height:460px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,153,0,.55),transparent 65%)}
+.amz-strip::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:6px;
+  background:linear-gradient(90deg,#ff9900,#ffd27a,#ff9900)}
+.amz-strip .amz-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:12px}
+.amz-strip h2{margin:0;display:flex;align-items:center;gap:10px;color:#fff;font-size:27px}
+.amz-strip .lead{margin:0;color:#d5dbe3}
+.amz-strip .amzbadge{font-size:15px;padding:4px 12px}
+.amz-strip .all{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;
+  background:var(--amz);color:#131921;font-weight:700;text-decoration:none}
+.amz-strip .all:hover{background:#ffad33}
+.amz-strip .card{color:var(--text)}
 .amz-strip .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,320px);gap:14px;overflow-x:auto;padding-bottom:6px;
   scroll-snap-type:x mandatory}
 .amz-strip .row .card{scroll-snap-align:start}
@@ -670,8 +682,10 @@ def amazon_section(deals: list[dict], n: int = 10) -> str:
     if not picks:
         return ""
     picks = sorted(picks, key=value_score, reverse=True)[:n]
-    return ('<section class="amz-strip" aria-labelledby="amz-h"><h2 id="amz-h"><span class="amzbadge">★ Amazon</span>'
-            'Top Amazon deals</h2><p class="lead">The best Amazon deals right now. Swipe for more.</p>'
+    return ('<section class="amz-strip" aria-labelledby="amz-h"><div class="amz-head"><div>'
+            '<h2 id="amz-h"><span class="amzbadge">★ Amazon</span>Top Amazon deals</h2>'
+            f'<p class="lead">{plural(len(picks), "hand-picked Amazon deal")} right now. Swipe for more.</p></div>'
+            f'<a class="all" href="{u("/store/amazon.com.html")}">See all Amazon deals →</a></div>'
             '<div class="row">' + "".join(card(d) for d in picks) + "</div></section>")
 
 
