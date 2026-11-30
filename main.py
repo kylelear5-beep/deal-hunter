@@ -174,6 +174,12 @@ async def _once_per(db, key: str, job) -> None:
     await db.kv_set(f"done:{key}", datetime.now(timezone.utc).isoformat(timespec="seconds"))
 
 
+async def _retag(db) -> None:
+    from niches import match_niches
+    n = await db.retag_niches(match_niches)
+    log.info("Re-tagged %d stored deals with the current niche rules", n)
+
+
 async def scheduler_tick(db, now_local: datetime | None = None) -> None:
     from publisher import send_digest, send_due
     from sitegen import build_site
@@ -186,6 +192,7 @@ async def scheduler_tick(db, now_local: datetime | None = None) -> None:
     except Exception as exc:  # noqa: BLE001
         log.exception("Publisher failed: %s", exc)
 
+    await _once_per(db, "retag:niches-v2", lambda: _retag(db))
     await _once_per(db, f"site:{day}T{now.hour:02d}", lambda: build_site(db))
     if now.minute % 15 == 0 or now_local is not None:
         try:

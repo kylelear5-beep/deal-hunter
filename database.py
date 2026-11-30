@@ -441,6 +441,24 @@ class Database:
             (since_iso,))
         return {r[0]: r[1] for r in await cur.fetchall()}
 
+    async def retag_niches(self, match) -> int:
+        """Re-run niche matching on every stored deal. Returns how many changed.
+
+        Needed when the niche rules get stricter: old rows keep the tag they got
+        when they were first saved, so they would stay on the wrong page."""
+        cur = await self.conn.execute(
+            "SELECT deal_hash, store_name, store_domain, summary, discount_value, niches "
+            "FROM deals")
+        changed = 0
+        for r in await cur.fetchall():
+            new = ",".join(match(dict(r)))
+            if new != (r["niches"] or ""):
+                await self.conn.execute("UPDATE deals SET niches = ? WHERE deal_hash = ?",
+                                        (new, r["deal_hash"]))
+                changed += 1
+        await self.conn.commit()
+        return changed
+
     # -- niche queries (website, digests) ------------------------------------------
     async def niche_deals(self, niche: Optional[str] = None, hours: int = 24 * 7,
                           limit: int = 200) -> list[dict]:
