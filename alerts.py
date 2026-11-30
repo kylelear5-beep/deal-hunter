@@ -232,9 +232,47 @@ def _is_amazon(deal: dict) -> bool:
     return d == "amazon.com" or d.endswith(".amazon.com")
 
 
+# A was-clause only counts when it is a whole parenthetical, "(was $50)", or ends the
+# text, "$50.03 was $50". Anything else ("was $280+ value with port-in") says more than
+# a price and is left alone rather than half-stripped.
+_WAS = re.compile(r"\s*\(\s*was\s+\$?([\d,]+(?:\.\d{1,2})?)\s*\)"
+                  r"|\s*\bwas\s+\$?([\d,]+(?:\.\d{1,2})?)\s*$", re.I)
+_NOW_PRICE = re.compile(r"\$([\d,]+(?:\.\d{1,2})?)")
+
+
+def _num(s: str) -> float | None:
+    try:
+        return float(s.replace(",", ""))
+    except (ValueError, AttributeError):
+        return None
+
+
+def drop_impossible_was(value: str) -> str:
+    """Remove a 'was' price that is not above the price now.
+
+    Feeds sometimes give a was-price equal to or below the current one, which
+    renders as "$50.03 (was $50)". A discount that is not a discount reads as a
+    fake sale, so the claim is dropped and the price shown on its own.
+    """
+    if not value:
+        return value
+    was = _WAS.search(value)
+    now = _NOW_PRICE.search(value)
+    if not (was and now):
+        return value
+    a, b = _num(now.group(1)), _num(was.group(1) or was.group(2))
+    if a is None or b is None or b > a:
+        return value
+    return _WAS.sub("", value).strip(" -·:,") or value
+
+
 def price_safe(deal: dict, now=None) -> dict:
-    """The deal as it may be shown: Amazon prices older than 24 hours are removed."""
+    """The deal as it may be shown: no false discounts, and no stale Amazon prices."""
     from datetime import datetime, timedelta, timezone
+    clean = drop_impossible_was(deal.get("discount_value") or "")
+    if clean != (deal.get("discount_value") or ""):
+        deal = dict(deal)
+        deal["discount_value"] = clean
     if not _is_amazon(deal):
         return deal
     try:
