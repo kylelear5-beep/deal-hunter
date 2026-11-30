@@ -19,11 +19,12 @@ from __future__ import annotations
 
 import html
 import logging
+import re
 from datetime import datetime
 
 import httpx
 
-from alerts import _PRICE, _is_amazon, parse_value, price_safe, value_score
+from alerts import DISCLOSURE, _PRICE, _is_amazon, parse_value, price_safe, value_score
 from config import settings
 
 log = logging.getLogger("emailer")
@@ -174,18 +175,35 @@ def _safe(text: str) -> str:
     return html.escape(text or "").replace("{", "&#123;").replace("}", "&#125;").replace("%", "&#37;")
 
 
-def _deal_row(d: dict, nid: str = "") -> str:
+_MONEY = re.compile(r"\$\s?\d[\d,]*(?:\.\d{1,2})?|\b\d[\d,]*(?:\.\d{1,2})?\s?(?:dollars|usd)\b", re.I)
+
+
+def strip_money(text: str) -> str:
+    """Take every dollar amount out. Prices move, an inbox does not: a figure that
+    was right when the mail went out is wrong by the time somebody opens it."""
+    out = _MONEY.sub("", text or "")
+    out = re.sub(r"\(\s*(?:was|reg\.?|list)?\s*\)", "", out, flags=re.I)
+    out = " ".join(out.split()).strip(" -·:,()")
+    # "...drill for $199" leaves "...drill for". Drop the word the price hung on.
+    out = re.sub(r"\s+(?:for|at|only|just|now|from|starting at|under)$", "", out, flags=re.I)
+    return out.strip(" -·:,()")
+
+
+def _deal_row(d: dict, nid: str = "", hide_money: bool = False) -> str:
     d = price_safe(d)
     summary = d.get("summary") or f"{d['store_name']} deal"
     if _is_amazon(d):                      # emails stay in inboxes: never an Amazon price
         summary = " ".join(_PRICE.sub("", summary).split()).strip(" -·:,") or "Amazon deal"
+    if hide_money:
+        summary = strip_money(summary) or f"{d['store_name']} deal"
     title = _safe(summary[:120])
     code = (f'<br><span style="font-family:monospace;background:#eef2ff;padding:2px 6px;'
             f'border:1px dashed #2563eb">Code: {_safe(d["promo_code"])}</span>') if d.get("promo_code") else ""
     return (f'<tr><td style="padding:12px 0;border-bottom:1px solid #e5e7eb">'
             f'<div style="font-size:14px;color:#6b7280">{_safe(d["store_name"])}</div>'
             f'<div style="font-size:18px;font-weight:700;color:#111827">{title}</div>'
-            f'<div style="font-size:18px;font-weight:800;color:#047857">{_safe(_worth(d))}</div>{code}'
+            f'<div style="font-size:18px;font-weight:800;color:#047857">'
+            f'{_safe(strip_money(_worth(d)) if hide_money else _worth(d))}</div>{code}'
             f'<div style="margin-top:8px"><a href="{html.escape(deal_url(d, nid), quote=True)}" '
             f'style="background:#111827;color:#fff;padding:10px 16px;border-radius:8px;'
             f'text-decoration:none;font-weight:700">See this deal →</a></div></td></tr>')
@@ -288,3 +306,72 @@ async def send_campaign(db, weekly: bool, client=None) -> dict:
     finally:
         if own:
             await client.aclose()
+
+
+async def send_event_blast(db, client=None) -> dict:
+    """One extra email for a sale day (Cyber Monday), on top of the usual daily one.
+
+    Rules kept, all of them stricter than the daily mail:
+    - every link goes to the deal on our website, never to a store (Amazon's rule)
+    - no dollar amounts anywhere, for any store: an inbox outlives a price
+    - the same four niches as the site's featured strip, so the mail matches the page
+    - sent from settings.email_from only, through _sender()
+    """
+    from amazon_perks import active_event_name
+    from sitegen import event_picks
+
+    if not enabled():
+        return {"skipped": "no BREVO_API_KEY"}
+    name = active_event_name()
+    if not name:
+        return {"skipped": "no sale on today"}
+
+    own = client is None
+    client = client or httpx.AsyncClient(timeout=30)
+    try:
+        ids = await ensure_setup(client, db)
+        counts = await sync_lists(client, ids)
+        people = await _list_contacts(client, ids["signups"])
+        if not people:
+            return {**counts, "sent": 0, "why": "no subscribers yet"}
+
+        deals = await db.recent_deals(hours=36) if hasattr(db, "recent_deals") else []
+        picks = event_picks(deals, n=10)
+        if not picks:
+            return {**counts, "sent": 0, "why": "no picks in the four niches"}
+
+        rows = "".join(_deal_row(d, hide_money=True) for d in picks)
+        html_body = build_event_html(name, rows)
+        snd = await _sender(client)
+        today = datetime.now()
+        body = {"name": f"Deal Hunter {name} {today:%Y-%m-%d}",
+                "subject": f"⚡ {name} picks: parts, tools and gear",
+                "sender": snd, "replyTo": snd["email"], "htmlContent": html_body,
+                "recipients": {"listIds": [ids["signups"]]}, "inlineImageActivation": False}
+        r = await client.post(f"{API}/emailCampaigns", headers=_headers(), json=body)
+        r.raise_for_status()
+        cid = r.json()["id"]
+        s = await client.post(f"{API}/emailCampaigns/{cid}/sendNow", headers=_headers())
+        s.raise_for_status()
+        log.info("%s blast sent to %s people: campaign %s", name, len(people), cid)
+        return {**counts, "sent": len(people), "campaign": cid, "picks": len(picks)}
+    finally:
+        if own:
+            await client.aclose()
+
+
+def build_event_html(name: str, rows: str) -> str:
+    """The sale-day email. No prices: every figure would be stale on arrival."""
+    base = (settings.public_base_url or "").rstrip("/")
+    return (
+        '<div style="font-family:system-ui,Arial,sans-serif;max-width:620px;margin:0 auto;'
+        'font-size:17px;line-height:1.5;color:#111827">'
+        f'<h1 style="font-size:26px;margin:0 0 6px">⚡ {_safe(name)} picks</h1>'
+        f'<p style="color:#4b5563;margin:0 0 18px">Motorcycle, auto, vintage and garage '
+        f'tools, pulled out of today\'s sales. Prices change fast, so they are on the site '
+        f'rather than in here.</p>'
+        f'<table style="width:100%;border-collapse:collapse">{rows}</table>'
+        f'<p style="margin:22px 0"><a href="{html.escape(base + "/?src=email", quote=True)}" '
+        'style="background:#111827;color:#fff;padding:14px 22px;border-radius:10px;'
+        f'text-decoration:none;font-weight:800">See all {_safe(name)} picks →</a></p>'
+        f'<p style="color:#6b7280;font-size:14px">{_safe(DISCLOSURE)}</p></div>')
