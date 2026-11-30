@@ -35,7 +35,7 @@ def test_every_event_carries_the_affiliate_tag(monkeypatch):
     """A banner that forgets the tag is free advertising for Amazon."""
     from datetime import date
     monkeypatch.setattr(settings, "amazon_tag", "dealhunte0120-20")
-    for _, link, until in amazon_perks.EVENTS:
+    for _, link, until, _name in amazon_perks.EVENTS:
         tagged = amazon_perks.active_events(date.fromisoformat(until))
         assert any("tag=dealhunte0120-20" in t_link for _, t_link in tagged), link
 

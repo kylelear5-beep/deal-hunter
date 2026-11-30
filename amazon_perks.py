@@ -64,9 +64,10 @@ PERKS = [
 # Amazon sale events (Kyle's links). Shown as a site banner and at the top of the perks post
 # from today until the end date, then they disappear by themselves.
 # (text, link, last day YYYY-MM-DD)
+# (text, link, last day YYYY-MM-DD, short name for headings)
 EVENTS = [
     ("💻 Amazon Cyber Monday deals are live", "https://www.amazon.com/cybermonday",
-     "2026-11-30"),
+     "2026-11-30", "Cyber Monday"),
 ]
 
 
@@ -85,7 +86,22 @@ def active_events(today=None) -> list[tuple[str, str]]:
     from datetime import datetime
     from zoneinfo import ZoneInfo
     day = (today or datetime.now(ZoneInfo("America/New_York")).date()).isoformat()
-    return [(t, build_affiliate_url(u)) for t, u, until in EVENTS if day <= until]
+    return [(t, build_affiliate_url(u)) for t, u, until, _ in EVENTS if day <= until]
+
+
+def active_event_name(today=None) -> str:
+    """Short name of the sale running today ('Cyber Monday'), or '' when none is.
+
+    Used for headings. It goes quiet by itself the day after the event, so the
+    featured strip disappears with no code change.
+    """
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    day = (today or datetime.now(ZoneInfo("America/New_York")).date()).isoformat()
+    for _, _, until, name in EVENTS:
+        if day <= until:
+            return name
+    return ""
 
 
 NOTE = "Free trials are for eligible customers. Check Amazon's page for the current terms."

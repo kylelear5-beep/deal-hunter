@@ -93,6 +93,10 @@ h1{font-size:30px;line-height:1.2;margin:0 0 6px} h2{font-size:24px;margin:28px 
 .filter-count{margin-left:auto;color:var(--muted);font-weight:700;font-size:15px}
 .signup{background:#fff;border:2px solid var(--blue);border-radius:16px;padding:18px 20px;margin:18px 0}
 .signup h2{margin:0 0 4px;font-size:24px}.signup .q{font-weight:800;font-size:17px;margin:14px 0 6px}
+.featured{margin:18px 0;padding:14px 16px 4px;background:#fffdf0;
+  border:2px solid var(--line);border-left:10px solid #a16207;border-radius:14px}
+.featured h2{margin:0 0 4px;font-size:24px}
+.featured .lead{margin-bottom:12px}
 .signup label{display:inline-flex;align-items:center;gap:8px;font-size:17px;min-height:40px;margin-right:16px}
 .signup input[type=checkbox],.signup input[type=radio]{width:22px;height:22px}
 .signup input[type=email]{width:100%;font-size:18px;padding:10px 12px;border:2px solid var(--line);border-radius:10px}
@@ -399,6 +403,62 @@ def _pay(deal: dict) -> float:
         return payout_score(deal)
     except Exception:  # never let ranking break the page
         return 0.0
+
+
+# While a sale is on, push Kyle's own niches to the front of the featured strip.
+# A general tech deal has to be a lot better than a motorcycle one to beat it.
+EVENT_NICHE_BOOST = {"moto": 2.0, "auto": 2.0, "vintage": 2.0,
+                     "tools": 1.6, "farm": 1.3, "astro": 1.3}
+
+
+def _niches(deal: dict) -> list[str]:
+    """Niches of a deal. The database keeps them comma-joined, memory keeps a list."""
+    ns = deal.get("niches") or []
+    if isinstance(ns, str):
+        ns = ns.split(",")
+    return [n for n in ns if n]
+
+
+def event_pick_score(deal: dict) -> float:
+    """What a deal is worth in the featured strip: payout, tilted to Kyle's niches."""
+    boost = max([EVENT_NICHE_BOOST.get(n, 1.0) for n in _niches(deal)] or [1.0])
+    return _pay(deal) * boost
+
+
+def event_picks(deals: list[dict], n: int = 8) -> list[dict]:
+    """The deals to feature while a sale runs. Empty on every other day.
+
+    At most one per store, or a single shop's doorbuster list fills the whole strip.
+    Two shops carrying the same item can still both appear: matching that reliably
+    needs more than the title, and a loose match would hide good deals.
+    """
+    from amazon_perks import active_event_name
+    if not active_event_name():
+        return []
+    out: list[dict] = []
+    stores: set[str] = set()
+    for d in sorted(deals, key=event_pick_score, reverse=True):
+        dom = (d.get("store_domain") or "").lower()
+        if dom and dom in stores:
+            continue
+        stores.add(dom)
+        out.append(d)
+        if len(out) >= n:
+            break
+    return out
+
+
+def featured_section(deals: list[dict]) -> str:
+    """Featured strip for a sale day. Renders nothing when no sale is on."""
+    from amazon_perks import active_event_name
+    name = active_event_name()
+    picks = event_picks(deals)
+    if not name or not picks:
+        return ""
+    return (f'<section class="featured"><h2>⚡ {e(name)} picks</h2>'
+            f"<p class='lead'>The best of today's sales, parts and tools first. "
+            f"This list goes when {e(name)} does.</p>"
+            f"{deal_grid(picks)}</section>")
 
 
 def card(deal: dict) -> str:
@@ -905,6 +965,7 @@ async def build_site(db, out_dir: str | None = None) -> int:
             f'<span class="stat">{n_codes} promo codes</span><span class="stat">{n_stores} stores</span></div>'
             f'{join_banner(niches)}</div>{hero_video()}</div>'
             f'<div class="tiles">{tiles}</div></section>{premiums}'
+            f"{featured_section(home_deals)}"
             f"{my_deals_section()}{signup_box()}"
             f'<div id="deals"></div>{filter_bar(len(home_deals), niches)}{deal_grid(home_deals)}')
     _write(root, "index.html", page(f"{settings.site_name}: today's best deals, coupon codes & freebies",
