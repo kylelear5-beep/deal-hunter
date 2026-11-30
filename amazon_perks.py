@@ -65,8 +65,8 @@ PERKS = [
 # from today until the end date, then they disappear by themselves.
 # (text, link, last day YYYY-MM-DD)
 EVENTS = [
-    ("🛍️ Amazon Black Friday deals are live", "https://www.amazon.com/blackfriday",
-     "2026-12-01"),
+    ("💻 Amazon Cyber Monday deals are live", "https://www.amazon.com/cybermonday",
+     "2026-11-30"),
 ]
 
 

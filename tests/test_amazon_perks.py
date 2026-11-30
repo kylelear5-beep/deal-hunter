@@ -22,12 +22,22 @@ def test_free_trials_page(monkeypatch):
     assert "Free trials" in html and "tag=dealhunte0120-20" in html
 
 
-def test_black_friday_banner_shows_then_ends(monkeypatch):
+def test_cyber_monday_banner_shows_then_ends(monkeypatch):
     from datetime import date
     monkeypatch.setattr(settings, "amazon_tag", "dealhunte0120-20")
-    on = amazon_perks.active_events(date(2026, 11, 27))
-    assert on and "blackfriday" in on[0][1] and "tag=dealhunte0120-20" in on[0][1]
-    assert amazon_perks.active_events(date(2026, 12, 2)) == []
+    on = amazon_perks.active_events(date(2026, 11, 30))
+    assert on and "cybermonday" in on[0][1] and "tag=dealhunte0120-20" in on[0][1]
+    # it takes itself down the next day, with no code change
+    assert amazon_perks.active_events(date(2026, 12, 1)) == []
+
+
+def test_every_event_carries_the_affiliate_tag(monkeypatch):
+    """A banner that forgets the tag is free advertising for Amazon."""
+    from datetime import date
+    monkeypatch.setattr(settings, "amazon_tag", "dealhunte0120-20")
+    for _, link, until in amazon_perks.EVENTS:
+        tagged = amazon_perks.active_events(date.fromisoformat(until))
+        assert any("tag=dealhunte0120-20" in t_link for _, t_link in tagged), link
 
 
 def test_best_sellers_in_menu(monkeypatch):
