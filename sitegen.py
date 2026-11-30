@@ -27,13 +27,20 @@ CSS = """
 :root{color-scheme:light dark;
   --bg:#f6f7f9;--surface:#fff;--surface-2:#f1f3f6;--text:#0b1220;--muted:#4a5568;--line:#dde1e7;
   --accent:#2563eb;--accent-h:#1d4ed8;--accent-text:#1d4ed8;--accent-soft:#e8efff;
-  --save-bg:#fde68a;--save-text:#3b2500;--tg-bg:#e3f3fc;--tg-text:#0b4f72;--shadow:0 1px 2px rgba(11,18,32,.06),0 8px 24px -12px rgba(11,18,32,.18);
+  --save-bg:#fde68a;--save-text:#3b2500;--tg-bg:#e3f3fc;--tg-text:#0b4f72;
+  --amz:#ff9900;--amz-ink:#131921;--amz-soft:#fff3df;--glow1:rgba(37,99,235,.22);--glow2:rgba(124,58,237,.18);--glow3:rgba(255,153,0,.16);
+  --grid:rgba(11,18,32,.05);
+  --c-moto:#7c3aed;--c-auto:#0891b2;--c-vintage:#a16207;--c-farm:#4d7c0f;--c-tools:#dc2626;--c-electronics:#2563eb;
+  --c-astro:#4338ca;--c-other:#db2777;--shadow:0 1px 2px rgba(11,18,32,.06),0 8px 24px -12px rgba(11,18,32,.18);
   --font:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace}
 @media (prefers-color-scheme:dark){:root{
   --bg:#0b0f17;--surface:#121826;--surface-2:#1a2233;--text:#e8edf5;--muted:#a3adbf;--line:#263045;
   --accent:#2563eb;--accent-h:#3b74f0;--accent-text:#8ab4ff;--accent-soft:#172442;
-  --save-bg:#3a2a05;--save-text:#fcd34d;--tg-bg:#0f2a3a;--tg-text:#8fd3f5;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.7)}}
+  --save-bg:#3a2a05;--save-text:#fcd34d;--tg-bg:#0f2a3a;--tg-text:#8fd3f5;
+  --amz-soft:#2a1d07;--glow1:rgba(59,130,246,.28);--glow2:rgba(139,92,246,.24);--glow3:rgba(255,153,0,.14);--grid:rgba(255,255,255,.045);
+  --c-moto:#a78bfa;--c-auto:#22d3ee;--c-vintage:#fbbf24;--c-farm:#a3e635;--c-tools:#f87171;--c-electronics:#60a5fa;
+  --c-astro:#818cf8;--c-other:#f472b6;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.7)}}
 *{box-sizing:border-box}
 html{scroll-padding-top:150px}
 body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 var(--font);-webkit-font-smoothing:antialiased}
@@ -84,8 +91,8 @@ main.wrap{padding-top:20px;padding-bottom:10px}
 h1{font-size:32px;line-height:1.15;margin:0 0 6px;letter-spacing:-.02em} h2{font-size:23px;line-height:1.25;margin:32px 0 12px;letter-spacing:-.01em}
 .lead{color:var(--muted);font-size:18px;margin:0 0 14px;max-width:70ch}
 .event{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 16px;padding:11px 16px;border-radius:12px;
-  background:var(--accent);color:#fff;font-weight:700;text-decoration:none}
-.event:hover{background:var(--accent-h)}
+  background:var(--amz);color:var(--amz-ink);font-weight:700;text-decoration:none;box-shadow:0 6px 20px -10px var(--amz)}
+.event:hover{background:#ffad33}
 .hero{margin-bottom:18px}
 .hero-row{display:flex;gap:24px;align-items:center}.hero-text{flex:1;min-width:0}
 .hero-vid{flex:none;width:300px}
@@ -176,7 +183,7 @@ button.share,button.save{min-height:40px;padding:0 11px;border-radius:10px;borde
 button.share:hover,button.save:hover{border-color:var(--accent-text)}
 button.save.on{background:var(--save-bg);border-color:var(--save-bg);color:var(--save-text)}
 .card.flash{outline:3px solid var(--accent-text);outline-offset:2px}
-.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;border-radius:10px;
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 14px;border-radius:10px;white-space:nowrap;
   background:var(--accent);color:#fff;font-weight:700;font-size:16px;text-decoration:none}
 .btn:hover{background:var(--accent-h)}
 .empty{color:var(--muted);font-size:18px;background:var(--surface);border:1px solid var(--line);border-radius:14px;
@@ -195,6 +202,43 @@ ul.stores small{color:var(--muted);font-family:var(--mono);font-size:13px;white-
 .findstore{width:100%;max-width:420px;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;
   background:var(--surface);color:var(--text);font:inherit}
 footer{background:var(--surface);border-top:1px solid var(--line);margin-top:36px;padding:20px 0;color:var(--muted);font-size:15px}
+/* hero: tech grid + soft colour glow */
+.hero{position:relative;isolation:isolate;padding:22px 22px 18px;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  background:var(--surface)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;
+  background:radial-gradient(520px 260px at 8% 0%,var(--glow1),transparent 70%),
+    radial-gradient(460px 260px at 70% 10%,var(--glow2),transparent 70%),
+    radial-gradient(420px 240px at 100% 100%,var(--glow3),transparent 70%)}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+@media (prefers-reduced-motion:no-preference){.hero::before{animation:drift 18s ease-in-out infinite alternate}}
+@keyframes drift{to{transform:translate3d(-3%,2%,0) scale(1.06)}}
+.hero h1 .hl{background:linear-gradient(90deg,var(--accent-text),var(--c-moto));-webkit-background-clip:text;
+  background-clip:text;color:transparent}
+/* category colour */
+.tile{position:relative;padding-left:10px}
+.tile .em{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;
+  background:color-mix(in srgb,var(--cat,var(--accent)) 16%,transparent);border:1px solid color-mix(in srgb,var(--cat,var(--accent)) 40%,transparent)}
+.tile:hover{border-color:var(--cat,var(--accent-text));box-shadow:0 0 0 3px color-mix(in srgb,var(--cat,var(--accent)) 18%,transparent)}
+.card{position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--cat,var(--line))}
+/* Amazon deals stand out */
+.card.amz{border:2px solid var(--amz);background:linear-gradient(180deg,var(--amz-soft),var(--surface) 55%)}
+.card.amz::before{background:var(--amz)}
+.card.amz .btn{background:var(--amz);color:var(--amz-ink)}
+.card.amz .btn:hover{background:#ffad33}
+.amzbadge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:7px;background:var(--amz);color:var(--amz-ink);
+  font-weight:700;font-size:13px}
+.amz-strip{margin:0 0 22px;padding:16px;border-radius:18px;border:2px solid var(--amz);
+  background:linear-gradient(135deg,var(--amz-soft),var(--surface) 60%)}
+.amz-strip h2{margin:0 0 2px;display:flex;align-items:center;gap:10px}
+.amz-strip .lead{margin-bottom:12px}
+.amz-strip .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,320px);gap:14px;overflow-x:auto;padding-bottom:6px;
+  scroll-snap-type:x mandatory}
+.amz-strip .row .card{scroll-snap-align:start}
+.pill[data-filter=AMAZON]{border-color:var(--amz)}
+.pill[data-filter=AMAZON].active{background:var(--amz);color:var(--amz-ink);border-color:var(--amz)}
 @media (max-width:760px){.hero-vid{display:none}}
 @media (max-width:640px){html{scroll-padding-top:200px}.filter-bar{scroll-margin-top:200px}
   .row1{flex-wrap:wrap}.search{order:3;flex-basis:100%}.hbtn .t{display:none}
@@ -223,7 +267,7 @@ function run(){var t=(q&&q.value||'').trim().toLowerCase(),n=0,s=storeSel&&store
  ni=nicheSel&&nicheSel.value;
  cards.forEach(function(c){var d=c.dataset,ok=
   (mode==='ALL'||(mode==='VERIFIED'?d.verified==='1':mode==='CODES'?d.code!=='':
-   mode==='OPENBOX'?!!d.cond:
+   mode==='OPENBOX'?!!d.cond:mode==='AMAZON'?d.amz==='1':
    mode==='SAVED'?!!watch[d.hash]:d.cat===mode))&&(!s||d.store===s)&&
   (!ni||(','+d.niches+',').indexOf(','+ni+',')>-1)&&(!t||words(t).every(function(w){var x=d.text||'';return x.indexOf(w)>-1||
    (w.length>3&&w.slice(-1)==='s'&&x.indexOf(w.slice(0,-1))>-1)}));
@@ -611,6 +655,22 @@ def featured_section(deals: list[dict]) -> str:
             f"{deal_grid(picks)}</section>")
 
 
+def _is_amazon(deal: dict) -> bool:
+    dom = str(deal.get("store_domain") or "").lower()
+    return dom == "amazon.com" or dom.endswith(".amazon.com")
+
+
+def amazon_section(deals: list[dict], n: int = 10) -> str:
+    """'Top Amazon deals' strip near the top of the home page. Nothing when there are none."""
+    picks = [d for d in deals if _is_amazon(d)]
+    if not picks:
+        return ""
+    picks = sorted(picks, key=value_score, reverse=True)[:n]
+    return ('<section class="amz-strip" aria-labelledby="amz-h"><h2 id="amz-h"><span class="amzbadge">★ Amazon</span>'
+            'Top Amazon deals</h2><p class="lead">The best Amazon deals right now. Swipe for more.</p>'
+            '<div class="row">' + "".join(card(d) for d in picks) + "</div></section>")
+
+
 def _store_label(deal: dict) -> str:
     """Same store name as the Stores menu ('The Home Depot', not 'Homedepot')."""
     try:
@@ -644,7 +704,7 @@ def card(deal: dict) -> str:
              "data-cond": deal.get("condition") or "",
              "data-hash": deal["deal_hash"][:16], "data-new": str(deal.get("created_at") or ""),
              "data-title": title, "data-value": deal["discount_value"], "data-link": link,
-             "data-pay": f"{_pay(deal):.2f}"}
+             "data-pay": f"{_pay(deal):.2f}", "data-amz": "1" if _is_amazon(deal) else ""}
     attr = " ".join(f'{k}="{e(v, quote=True)}"' for k, v in attrs.items())
     store_url = u("/store/" + slug(deal["store_domain"]) + ".html")
     anchor = "d-" + deal["deal_hash"][:12]
@@ -652,8 +712,13 @@ def card(deal: dict) -> str:
     share_url = (settings.public_base_url.rstrip("/") + share_rel) if settings.public_base_url \
         else u(share_rel)
     share_text = f"{deal['store_name']}: {title} ({deal['discount_value']})"
-    parts = [f'<article id="{anchor}" class="card{" verified" if verified else ""}" {attr}>',
+    amz = _is_amazon(deal)
+    cat = (deal.get("niches") or [""])
+    cat = cat[0] if isinstance(cat, list) and cat else (str(cat).split(",")[0] if cat else "")
+    style = f' style="--cat:var(--c-{e(cat, quote=True)})"' if cat else ""
+    parts = [f'<article id="{anchor}" class="card{" verified" if verified else ""}{" amz" if amz else ""}"{style} {attr}>',
              '<div class="card-top">',
+             '<span class="amzbadge">★ Amazon deal</span>' if amz else "",
              f'<a class="chip store" href="{store_url}">{e(_store_label(deal))}</a>',
              f'<span class="chip type">{e(label.title())}</span>',
              '<span class="chip ok">✔ Verified at checkout</span>' if verified else "",
@@ -824,7 +889,7 @@ def filter_bar(count: int, niches: list | None = None) -> str:
     """Type tabs, store/category pickers, sort and list/grid switch. Works on the cards below."""
     if count < 2:
         return ""
-    pills = [("ALL", "All"), ("CODES", "Promo codes"), ("FREEBIE", "Freebies"),
+    pills = [("ALL", "All"), ("AMAZON", "★ Amazon"), ("CODES", "Promo codes"), ("FREEBIE", "Freebies"),
              ("PRICE_ERROR", "Price errors"), ("CASHBACK_BONUS", "Cash bonuses"),
              ("OPENBOX", "📦 Open box"), ("VERIFIED", "Verified"), ("SAVED", "☆ Saved")]
     buttons = "".join(f'<button type="button" class="pill{" active" if k == "ALL" else ""}" '
@@ -1126,19 +1191,19 @@ async def build_site(db, out_dir: str | None = None) -> int:
     n_codes = sum(1 for d in home_deals if d.get("promo_code"))
     n_stores = len({d["store_domain"] for d in home_deals})
     tiles = "".join(
-        f'<a class="tile" href="{u("/" + n.id + "/")}"><span class="em">{e(n.emoji)}</span>'
+        f'<a class="tile" style="--cat:var(--c-{e(n.id, quote=True)})" href="{u("/" + n.id + "/")}"><span class="em">{e(n.emoji)}</span>'
         f'<span>{e(n.name.replace(" Deals", ""))}<small>{len(by_niche.get(n.id, []))}</small>'
         "</span></a>" for n in niches if by_niche.get(n.id))
     premiums = "".join(premium_button(n) for n in niches)
     body = (f'<section class="hero"><div class="hero-row"><div class="hero-text">'
-            f'<h1>Today\'s best deals</h1>'
+            f'<h1>Today\'s <span class="hl">best deals</span></h1>'
             f"<p class='lead'>Coupon codes, freebies and price drops, found automatically and "
             f"updated every 30 minutes.</p>"
             f'<div class="stats"><span class="stat live">{len(home_deals)} live deals</span>'
             f'<span class="stat">{n_codes} promo codes</span><span class="stat">{n_stores} stores</span></div>'
             f'<div class="tiles">{tiles}</div>'
             f'{join_banner(niches)}</div>{hero_video()}</div></section>{premiums}'
-            f"{featured_section(home_deals)}"
+            f"{amazon_section(home_deals)}{featured_section(home_deals)}"
             f'{my_deals_section()}<div id="deals"></div>{filter_bar(len(home_deals), niches)}'
             f"{deal_grid(home_deals)}{signup_box()}")
     _write(root, "index.html", page(f"{settings.site_name}: today's best deals, coupon codes & freebies",

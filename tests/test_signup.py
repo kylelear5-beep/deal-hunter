@@ -83,3 +83,17 @@ def test_stores_menu_and_telegram_links_are_marked(monkeypatch):
     bar = sitegen.join_banner(farm)
     assert "Telegram" in bar and "opens Telegram" in bar.replace("open Telegram", "opens Telegram")
     assert 'title="Opens the Telegram app"' in bar and "<svg" in bar
+
+
+def test_amazon_deals_stand_out():
+    amz = {"deal_hash": "a" * 40, "store_name": "Amazon", "store_domain": "amazon.com", "discount_value": "$89 (was $179)",
+           "category": "COUPON", "summary": "DEWALT drill", "niches": ["tools"], "created_at": "2026-11-30T10:00:00+00:00",
+           "source_url": "https://amazon.com/dp/1", "merchant_url": "https://amazon.com/dp/1"}
+    other = {**amz, "deal_hash": "b" * 40, "store_name": "Lowes", "store_domain": "lowes.com"}
+    c = sitegen.card(amz)
+    assert 'class="card amz"' in c and "Amazon deal" in c and 'data-amz="1"' in c
+    assert "amz" not in sitegen.card(other).split(">")[0].split("class=")[1].split('"')[1]
+    strip = sitegen.amazon_section([amz, other])
+    assert "Top Amazon deals" in strip and "DEWALT drill" in strip and "lowes" not in strip.lower()
+    assert sitegen.amazon_section([other]) == ""
+    assert 'data-filter="AMAZON"' in sitegen.filter_bar(3)
