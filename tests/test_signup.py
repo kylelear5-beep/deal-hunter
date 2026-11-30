@@ -62,3 +62,24 @@ def test_no_match_search_offers_tagged_amazon_and_ebay(monkeypatch):
     monkeypatch.setattr(settings, "amazon_tag", "")
     assert sitegen._search_templates()[0] == ""
     assert "w.slice(0,-1)" in sitegen.SITE_JS       # plurals: "drills" finds "drill"
+
+
+def test_price_parts_split_now_was_and_percent():
+    assert sitegen.price_parts("$89 (was $179)") == ("$89", "$179", "50% off")
+    assert sitegen.price_parts("$1,299.99 (was $1,599.99)")[2] == "19% off"
+    assert sitegen.price_parts("30% off") == ("30% off", "", "")
+    assert sitegen.price_parts("$10 (was $5)") == ("$10", "$5", "")      # no fake % when price went up
+
+
+def test_stores_menu_and_telegram_links_are_marked(monkeypatch):
+    monkeypatch.setattr(sitegen, "STORE_MENU", [("Home Depot", "/store/homedepot.com.html", 3)])
+    h = sitegen.page("t", "b")
+    assert 'class="smenu"' in h and "/store/homedepot.com.html" in h and "Home Depot" in h
+    assert "All stores A to Z" in h
+    monkeypatch.setattr(settings, "site_telegram_links", True)
+    import tginvite
+    monkeypatch.setattr(tginvite, "LINKS", {"farm": "https://t.me/+abc"})
+    farm = [n for n in sitegen.load_niches() if n.id == "farm"]
+    bar = sitegen.join_banner(farm)
+    assert "Telegram" in bar and "opens Telegram" in bar.replace("open Telegram", "opens Telegram")
+    assert 'title="Opens the Telegram app"' in bar and "<svg" in bar
