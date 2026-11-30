@@ -25,7 +25,7 @@ e = html.escape
 
 CSS = """
 :root{color-scheme:light dark;
-  --bg:#f6f7f9;--surface:#fff;--surface-2:#f1f3f6;--text:#0b1220;--muted:#4a5568;--line:#dde1e7;
+  --bg:#dfe6fa;--bg-glow1:rgba(37,99,235,.50);--bg-glow2:rgba(147,51,234,.40);--bg-glow3:rgba(255,153,0,.38);--surface:#fff;--surface-2:#f1f3f6;--text:#0b1220;--muted:#4a5568;--line:#dde1e7;
   --accent:#2563eb;--accent-h:#1d4ed8;--accent-text:#1d4ed8;--accent-soft:#e8efff;
   --save-bg:#fde68a;--save-text:#3b2500;--tg-bg:#e3f3fc;--tg-text:#0b4f72;
   --amz:#ff9900;--amz-ink:#131921;--amz-soft:#fff3df;--glow1:rgba(37,99,235,.22);--glow2:rgba(124,58,237,.18);--glow3:rgba(255,153,0,.16);
@@ -35,7 +35,7 @@ CSS = """
   --font:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace}
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0b0f17;--surface:#121826;--surface-2:#1a2233;--text:#e8edf5;--muted:#a3adbf;--line:#263045;
+  --bg:#070b1a;--bg-glow1:rgba(37,99,235,.50);--bg-glow2:rgba(147,51,234,.42);--bg-glow3:rgba(255,153,0,.22);--surface:#121826;--surface-2:#1a2233;--text:#e8edf5;--muted:#a3adbf;--line:#263045;
   --accent:#2563eb;--accent-h:#3b74f0;--accent-text:#8ab4ff;--accent-soft:#172442;
   --save-bg:#3a2a05;--save-text:#fcd34d;--tg-bg:#0f2a3a;--tg-text:#8fd3f5;
   --amz-soft:#2a1d07;--glow1:rgba(59,130,246,.28);--glow2:rgba(139,92,246,.24);--glow3:rgba(255,153,0,.14);--grid:rgba(255,255,255,.045);
@@ -43,7 +43,11 @@ CSS = """
   --c-astro:#818cf8;--c-other:#f472b6;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.7)}}
 *{box-sizing:border-box}
 html{scroll-padding-top:150px}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 var(--font);-webkit-font-smoothing:antialiased;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(900px 600px at -5% -10%,var(--bg-glow1),transparent 65%),
+    radial-gradient(800px 560px at 105% 5%,var(--bg-glow2),transparent 65%),
+    radial-gradient(900px 600px at 50% 115%,var(--bg-glow3),transparent 65%)}
 a{color:var(--accent-text)}
 :focus-visible{outline:3px solid var(--accent-text);outline-offset:2px;border-radius:8px}
 .wrap{max-width:1200px;margin:0 auto;padding:0 16px}
@@ -204,7 +208,7 @@ ul.stores small{color:var(--muted);font-family:var(--mono);font-size:13px;white-
 footer{background:var(--surface);border-top:1px solid var(--line);margin-top:36px;padding:20px 0;color:var(--muted);font-size:15px}
 /* hero: tech grid + soft colour glow */
 .hero{position:relative;isolation:isolate;padding:22px 22px 18px;border:1px solid var(--line);border-radius:18px;overflow:hidden;
-  background:var(--surface)}
+  background:color-mix(in srgb,var(--surface) 72%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .hero::before{content:"";position:absolute;inset:0;z-index:-2;
   background:radial-gradient(520px 260px at 8% 0%,var(--glow1),transparent 70%),
     radial-gradient(460px 260px at 70% 10%,var(--glow2),transparent 70%),
