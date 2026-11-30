@@ -20,6 +20,10 @@ class Niche:
     name: str
     emoji: str = "🏷️"
     stores: list[str] = field(default_factory=list)
+    # Shops that carry this niche but sell plenty else besides: Adorama has
+    # astrophotography bundles AND digital pianos. The shop alone proves nothing,
+    # so a deal from one of these has to match a keyword as well.
+    broad_stores: list[str] = field(default_factory=list)
     keywords: list[str] = field(default_factory=list)
     fallback: bool = False
 
@@ -30,12 +34,19 @@ class Niche:
         words = sorted((re.escape(k.lower()) for k in self.keywords), key=len, reverse=True)
         return re.compile(r"(?<![a-z0-9])(" + "|".join(words) + r")(?![a-z0-9])", re.I)
 
+    @staticmethod
+    def _host_in(domain: str, shops: list[str]) -> bool:
+        return any(domain == s or domain.endswith("." + s) for s in shops)
+
     def matches(self, store_domain: str, text: str) -> bool:
         domain = (store_domain or "").lower()
-        if any(domain == s or domain.endswith("." + s) for s in self.stores):
+        if self._host_in(domain, self.stores):
             return True
         pat = self._pattern
-        return bool(pat and pat.search(text or ""))
+        hit = bool(pat and pat.search(text or ""))
+        if self._host_in(domain, self.broad_stores):
+            return hit          # a broad shop needs the product to match too
+        return hit
 
     # -- channel config from .env --------------------------------------------
     def _env(self, suffix: str) -> str:
@@ -72,6 +83,7 @@ def _load(path: str) -> tuple[Niche, ...]:
         out.append(Niche(id=str(n["id"]).lower(), name=n.get("name", n["id"]),
                          emoji=n.get("emoji", "🏷️"),
                          stores=[s.lower() for s in n.get("stores", [])],
+                         broad_stores=[s.lower() for s in n.get("broad_stores", [])],
                          keywords=[k.lower() for k in n.get("keywords", [])],
                          fallback=bool(n.get("fallback", False))))
     return tuple(out)

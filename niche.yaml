@@ -362,7 +362,10 @@ niches:
       - dwarflab.com
       - skywatcherusa.com
       - astronomics.com
+    # Carry astro gear but sell far more besides: a keyword must match too.
+    broad_stores:
       - adorama.com
+      - bhphotovideo.com
     keywords:
       - telescope
       - astrophotography
@@ -380,9 +383,55 @@ niches:
       - equatorial mount
       - eq mount
       - planisphere
-      - binoculars
+      - dobsonian
+      - refractor telescope
+      - reflector telescope
+      - schmidt-cassegrain
+      - maksutov
+      - apo refractor
+      - guide scope
+      - finder scope
+      - star adventurer
+      - polar scope
+      - goto mount
+      - ioptron
+      - telescope tripod
+      - astro tripod
+      - fluid head
+      - geared head
+      - tripod head
+      - equatorial wedge
+      - counterweight
+      - cooled camera
+      - asi camera
+      - imaging camera
+      - astrophotography bundle
+      - astro bundle
+      - light pollution filter
+      - uhc filter
+      - narrowband filter
+      - dual band filter
+      - duo-band
+      - l-extreme
+      - l-enhance
+      - moon filter
+      - solar filter
+      - nebula filter
+      - eyepiece
+      - barlow
+      - focal reducer
+      - t-ring
+      - t-adapter
+      - dew heater
+      - dew shield
+      - bahtinov
+      - phone telescope adapter
+      - smartphone telescope adapter
+      - telescope phone mount
+      - phone astrophotography
+      - astronomy binoculars
       - spotting scope
-      - night vision
+      - night vision telescope
 
   - id: other
     name: Everyday & Home Deals
