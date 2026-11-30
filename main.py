@@ -204,6 +204,13 @@ async def scheduler_tick(db, now_local: datetime | None = None) -> None:
         await _once_per(db, f"email-daily:{day}", lambda: send_campaign(db, weekly=False))
         if now.weekday() == 6:
             await _once_per(db, f"email-weekly:{day}", lambda: send_campaign(db, weekly=True))
+    # One extra email on a sale day (Cyber Monday). The key carries the sale's name and
+    # the date, so it goes out once and only while that sale is on.
+    if _email_on() and settings.event_blast:
+        from amazon_perks import active_event_name
+        from emailer import send_event_blast
+        if (sale := active_event_name()) and now.hour >= settings.email_hour:
+            await _once_per(db, f"blast:{sale}:{day}", lambda: send_event_blast(db))
     # Saturday evening: one "free trials & Amazon perks" post to the Everyday & Home channels
     if now.weekday() == 5 and now.hour >= settings.digest_hour:
         from amazon_perks import send_perks_post

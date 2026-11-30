@@ -79,6 +79,10 @@ class Settings:
     # Deals emails come only from this address (never Kyle's personal Gmail).
     email_from: str = _str("EMAIL_FROM", "alertsdealhunter@gmail.com")
     email_hour: int = _int("EMAIL_HOUR", 7)          # New York time
+    # One extra email on a sale day, on top of the daily one. The EVENTS list in
+    # amazon_perks.py is the real switch: no sale listed, no blast. Set EVENT_BLAST=0
+    # to stop it even while a sale is on.
+    event_blast: bool = _bool("EVENT_BLAST", True)
     # Google Sheet web app that passes website sign-ups to Brevo (Deploy > Web app URL).
     signup_url: str = _str("SIGNUP_URL", "https://script.google.com/macros/s/"
                            "AKfycbz7R77qp8YYJRip5U4PRFdjQpSq4SX8b1UA-svu3pECSZjbBSnjOtUWD4L3Ht3ChVzh/exec")
