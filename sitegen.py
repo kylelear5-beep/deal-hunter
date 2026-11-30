@@ -456,8 +456,37 @@ def card(deal: dict) -> str:
     return "".join(parts)
 
 
+def social_head(title: str, description: str, path: str = "") -> str:
+    """Open Graph and Twitter tags, so a shared link shows a card, not bare text.
+
+    Without these, every link posted to Facebook, Telegram, Discord, iMessage or a
+    TikTok bio renders as naked text and almost nobody clicks it.
+    """
+    base = settings.public_base_url.rstrip("/")
+    img = f"{base}/og.png" if base else u("/og.png")
+    desc = description or title
+    tags = [f'<meta property="og:title" content="{e(title, quote=True)}">',
+            f'<meta property="og:description" content="{e(desc, quote=True)}">',
+            f'<meta property="og:site_name" content="{e(settings.site_name, quote=True)}">',
+            '<meta property="og:type" content="website">',
+            f'<meta property="og:image" content="{e(img, quote=True)}">',
+            '<meta property="og:image:width" content="1200">',
+            '<meta property="og:image:height" content="630">',
+            f'<meta property="og:image:alt" content="{e(settings.site_name, quote=True)} '
+            '- stop paying full price">',
+            '<meta name="twitter:card" content="summary_large_image">',
+            f'<meta name="twitter:title" content="{e(title, quote=True)}">',
+            f'<meta name="twitter:description" content="{e(desc, quote=True)}">',
+            f'<meta name="twitter:image" content="{e(img, quote=True)}">']
+    if path and base:
+        full = base + ("" if path.startswith("/") else "/") + path
+        tags.append(f'<meta property="og:url" content="{e(full, quote=True)}">')
+        tags.append(f'<link rel="canonical" href="{e(full, quote=True)}">')
+    return "".join(tags)
+
+
 def page(title: str, body: str, description: str = "", extra_head: str = "",
-         active: str = "", search: bool = True) -> str:
+         active: str = "", search: bool = True, path: str = "") -> str:
     niches = load_niches()
     nav = "".join(f'<a href="{u("/" + n.id + "/")}"{" class=on" if n.id == active else ""}>'
                   f'{e(n.emoji)} {e(n.name.replace(" Deals", ""))}</a>' for n in niches)
@@ -485,7 +514,8 @@ def page(title: str, body: str, description: str = "", extra_head: str = "",
     year = datetime.now().year
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(title)}</title><meta name="description" content="{e(description or title, quote=True)}">{extra_head}
+<title>{e(title)}</title><meta name="description" content="{e(description or title, quote=True)}">
+{social_head(title, description, path)}{extra_head}
 <link rel="alternate" type="application/rss+xml" title="{e(settings.site_name)} RSS" href="{u('/rss.xml')}">
 <style>{CSS}</style>{analytics_html()}</head><body data-tag-web="{e(settings.amazon_tag_web, quote=True)}" data-tag-email="{e(settings.amazon_tag_email, quote=True)}">
 <header class="top"><div class="wrap"><div class="row1">
@@ -880,7 +910,7 @@ async def build_site(db, out_dir: str | None = None) -> int:
     _write(root, "index.html", page(f"{settings.site_name}: today's best deals, coupon codes & freebies",
                                     body, "Live coupon codes, freebies and price drops for farm, "
                                     "motorcycle, tools, auto, electronics and more. Updated every "
-                                    "30 minutes.", extra_head=verification_meta(), active="home"))
+                                    "30 minutes.", extra_head=verification_meta(), active="home", path="/"))
     written += 1
 
     # Niche pages
@@ -891,7 +921,7 @@ async def build_site(db, out_dir: str | None = None) -> int:
                 f"{join_banner([n])}{premium_button(n)}{filter_bar(len(recent))}{deal_grid(recent)}")
         _write(root, f"{n.id}/index.html", page(f"{n.name} | {settings.site_name}", body,
                                                 f"Latest {n.name.lower()}: coupon codes, "
-                                                f"sales and freebies.", active=n.id))
+                                                f"sales and freebies.", active=n.id, path=f"/{n.id}/"))
         urls.append(f"/{n.id}/")
         written += 1
 
@@ -905,7 +935,7 @@ async def build_site(db, out_dir: str | None = None) -> int:
     _write(root, "open-box/index.html",
            page(f"Open box & refurbished deals | {settings.site_name}", body,
                 "Open-box, refurbished and renewed deals from Amazon, Best Buy, Walmart and "
-                "more, updated every 30 minutes.", active="open-box"))
+                "more, updated every 30 minutes.", active="open-box", path="/open-box/"))
     urls.append("/open-box/")
     written += 1
 
