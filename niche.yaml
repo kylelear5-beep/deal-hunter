@@ -270,6 +270,9 @@ niches:
       - work light
       - welder
       - workbench
+      - ladder
+      - jack stand
+      - creeper
 
   - id: electronics
     name: Electronics & Tech Deals

@@ -405,10 +405,10 @@ def _pay(deal: dict) -> float:
         return 0.0
 
 
-# While a sale is on, push Kyle's own niches to the front of the featured strip.
-# A general tech deal has to be a lot better than a motorcycle one to beat it.
-EVENT_NICHE_BOOST = {"moto": 2.0, "auto": 2.0, "vintage": 2.0,
-                     "tools": 1.6, "farm": 1.3, "astro": 1.3}
+# The featured strip is only ever these four: motorcycle, auto, vintage and tools.
+# Anything else, however good the price, belongs further down the page.
+EVENT_NICHES = {"moto": 2.0, "auto": 2.0, "vintage": 2.0, "tools": 1.6}
+EVENT_NICHE_BOOST = EVENT_NICHES  # kept: other code and tests read this name
 
 
 def _niches(deal: dict) -> list[str]:
@@ -419,14 +419,49 @@ def _niches(deal: dict) -> list[str]:
     return [n for n in ns if n]
 
 
+# Keywords like "helmet" and "harley" catch things that are plainly not parts:
+# an NFL helmet stand, a Harley Quinn model kit. This is a blocklist, so it only
+# ever catches what is listed; it guards the featured strip, not the whole site.
+NOT_A_PART = re.compile(
+    r"(?<![a-z0-9])("
+    r"harley quinn|model kit|funko|lego|playhouse|costume|"
+    r"echo dot|alexa|nfl|nba|mlb|jersey|"
+    r"refrigerator|freezer|dishwasher|patio furniture|mattress"
+    r")(?![a-z0-9])", re.I)
+
+
+def is_event_niche(deal: dict) -> bool:
+    """True only for the four niches the strip is for, and only when the product
+    itself looks like one of them.
+
+    A deal is tagged with a niche when its *store* is in that niche, so every
+    Lowe's item counts as tools, fridges and patio furniture included. That is
+    right for the category pages and wrong at the top of a parts site, so a
+    featured pick has to match the niche's own keywords as well.
+    """
+    ids = [n for n in _niches(deal) if n in EVENT_NICHES]
+    if not ids:
+        return False
+    text = f"{deal.get('summary') or ''} {deal.get('store_name') or ''}"
+    if NOT_A_PART.search(text):
+        return False
+    for niche in load_niches():
+        if niche.id in ids and niche._pattern and niche._pattern.search(text):
+            return True
+    return False
+
+
 def event_pick_score(deal: dict) -> float:
     """What a deal is worth in the featured strip: payout, tilted to Kyle's niches."""
-    boost = max([EVENT_NICHE_BOOST.get(n, 1.0) for n in _niches(deal)] or [1.0])
+    boost = max([EVENT_NICHES.get(n, 1.0) for n in _niches(deal)] or [1.0])
     return _pay(deal) * boost
 
 
 def event_picks(deals: list[dict], n: int = 8) -> list[dict]:
     """The deals to feature while a sale runs. Empty on every other day.
+
+    Motorcycle, auto, vintage and tools only. A fridge at half price is a fine
+    deal and still has no business at the top of a parts site.
 
     At most one per store, or a single shop's doorbuster list fills the whole strip.
     Two shops carrying the same item can still both appear: matching that reliably
@@ -437,7 +472,8 @@ def event_picks(deals: list[dict], n: int = 8) -> list[dict]:
         return []
     out: list[dict] = []
     stores: set[str] = set()
-    for d in sorted(deals, key=event_pick_score, reverse=True):
+    for d in sorted((x for x in deals if is_event_niche(x)),
+                    key=event_pick_score, reverse=True):
         dom = (d.get("store_domain") or "").lower()
         if dom and dom in stores:
             continue
