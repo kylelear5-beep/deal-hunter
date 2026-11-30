@@ -30,7 +30,8 @@ niches:
       - riding pants
       - riding gloves
       - riding boots
-      - helmet
+      - motorcycle helmet
+      - helmet visor
       - full face
       - modular helmet
       - sena
@@ -50,7 +51,8 @@ niches:
       - motorcycle tire
       - dirt bike
       - adventure bike
-      - harley
+      - harley-davidson
+      - harley davidson
       - goldwing
       - motorcycle parts
       - motorcycle battery
@@ -67,6 +69,11 @@ niches:
       - battery tender
       - k&n
       - ebc brakes
+      - paddock stand
+      - dot helmet
+      - chain lube
+      - tire warmer
+      - bluetooth intercom
 
   - id: auto
     name: Auto & Truck Parts Deals
@@ -130,6 +137,13 @@ niches:
       - acdelco
       - motorcraft
       - mopar
+      - obd-ii
+      - obdii
+      - scan tool
+      - headlight bulb
+      - headlight bulbs
+      - tonneau cover
+      - jump pack
 
   - id: vintage
     name: Vintage & Classic Parts Deals
@@ -168,6 +182,13 @@ niches:
       - chevelle
       - camaro restoration
       - c10
+      - hei distributor
+      - 4 barrel
+      - four barrel
+      - holley
+      - edelbrock
+      - gauge cluster
+      - classic car gauges
 
   - id: farm
     name: Farm, Ranch & Outdoor Deals
