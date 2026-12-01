@@ -42,8 +42,9 @@ CSS = """
   --c-moto:#a78bfa;--c-auto:#22d3ee;--c-vintage:#fbbf24;--c-farm:#a3e635;--c-tools:#f87171;--c-electronics:#60a5fa;
   --c-astro:#818cf8;--c-other:#f472b6;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.7)}}
 *{box-sizing:border-box}
-html{scroll-padding-top:150px}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 var(--font);-webkit-font-smoothing:antialiased;position:relative}
+html{scroll-padding-top:150px;min-height:100%;background-color:var(--bg);
+  background-image:linear-gradient(180deg,var(--bg-glow1) 0%,var(--bg-glow2) 50%,var(--bg-glow3) 100%)}
+body{margin:0;background:transparent;color:var(--text);font:17px/1.55 var(--font);-webkit-font-smoothing:antialiased;position:relative}
 body::before{content:"";position:fixed;inset:-18%;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse 90% 60% at 0% 0%,var(--bg-glow1),transparent 70%),
     radial-gradient(ellipse 90% 60% at 100% 35%,var(--bg-glow2),transparent 70%),
