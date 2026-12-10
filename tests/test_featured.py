@@ -1,5 +1,6 @@
 """The featured strip for a sale day."""
 from datetime import date
+import pytest
 import amazon_perks, sitegen
 
 
@@ -12,6 +13,15 @@ REAL = {"moto": "Shoei RF-1400 motorcycle helmet $399",
         "tools": "Milwaukee M18 FUEL hammer drill $199",
         "farm": "Tractor seat cover", "electronics": "Sonos Arc soundbar",
         "astro": "Celestron telescope eyepiece"}
+
+
+@pytest.fixture(autouse=True)
+def _on_cyber_monday(monkeypatch):
+    """These tests are about the sale day, so pretend today is Cyber Monday 2026.
+    Without this they started failing on Dec 1, when the real sale ended."""
+    real = amazon_perks.active_event_name
+    monkeypatch.setattr(amazon_perks, "active_event_name",
+                        lambda today=None: real(today or date(2026, 11, 30)))
 
 
 def d(**kw):

@@ -92,6 +92,23 @@ def _apply_template(template: str, url: str, subid: str, host: str) -> str:
                     .replace("{domain}", quote(host, safe="")))
 
 
+# An Amazon product number (ASIN) inside an Amazon link, e.g. amazon.com/Some-Name/dp/B0ABCD1234.
+# Works on cut-short display links too, as long as the whole 10-character ASIN is shown.
+_AMAZON_ASIN = re.compile(
+    r"amazon\.com/(?:[^\s\"'<>]*?[/.\u2026])?(?:dp|gp/product|gp/aw/d|o/ASIN|exec/obidos/ASIN)/"
+    r"([A-Z0-9]{10})(?![A-Za-z0-9])", re.IGNORECASE)
+
+
+def amazon_product_url(*texts: str | None) -> str | None:
+    """The plain Amazon product page (https://www.amazon.com/dp/<ASIN>) for the first Amazon
+    product link found in the given texts, else None. Our tag is added later by best_link."""
+    for text in texts:
+        m = _AMAZON_ASIN.search(text or "")
+        if m:
+            return f"https://www.amazon.com/dp/{m.group(1).upper()}"
+    return None
+
+
 def has_product_link(deal: dict) -> bool:
     """True when the deal points at an actual product/offer page, not just the store's homepage."""
     url = deal.get("merchant_url") or ""

@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field, ValidationError
 from tenacity import (AsyncRetrying, retry_if_not_exception_type, stop_after_attempt,
                       wait_exponential_jitter)
 
-from affiliate import UNTAGGABLE_HOSTS, build_affiliate_url, host_matches
+from affiliate import UNTAGGABLE_HOSTS, amazon_product_url, build_affiliate_url, host_matches
 from config import settings
 from scraper import RawItem
 
@@ -238,6 +238,10 @@ def build_deal(ex: ExtractedDeal, item: RawItem, today: Optional[date] = None,
         return None  # expired -> discard
     deal_hash = compute_deal_hash(domain, code, discount)
     merchant_url = _clean_merchant_url(ex.merchant_url, domain)
+    if not merchant_url and host_matches(domain, "amazon.com"):
+        # No usable link, but the post may still show the product number (ASIN):
+        # send shoppers to that product page instead of an Amazon search.
+        merchant_url = amazon_product_url(ex.merchant_url, item.text)
     return Deal(
         deal_hash=deal_hash,
         store_name=(ex.store_name or domain).strip(),
