@@ -357,11 +357,15 @@ async def recheck_saved_deals(db) -> dict:
     from parser import VAGUE_DISCOUNTS, looks_like_price_error
     fixed = {"price_errors": 0, "vague": 0, "ebay": 0, "open_box": 0, "broken_links": 0}
     cur = await db.conn.execute(
-        "SELECT deal_hash FROM deals WHERE merchant_url LIKE '%...%' OR merchant_url LIKE ?",
-        ("%\u2026%",))
-    for (h,) in await cur.fetchall():
+        "SELECT deal_hash, merchant_url, store_domain FROM deals "
+        "WHERE merchant_url LIKE '%...%' OR merchant_url LIKE ?", ("%\u2026%",))
+    from affiliate import amazon_product_url, host_matches
+    for h, merchant, domain in await cur.fetchall():
+        # A cut-short Amazon link that still shows the product number: keep the product page.
+        asin_url = amazon_product_url(merchant) if host_matches(domain or "", "amazon.com") else None
         await db.conn.execute(
-            "UPDATE deals SET merchant_url = NULL, affiliate_url = '' WHERE deal_hash = ?", (h,))
+            "UPDATE deals SET merchant_url = ?, affiliate_url = ? WHERE deal_hash = ?",
+            (asin_url, build_affiliate_url(asin_url, h, domain) if asin_url else "", h))
         fixed["broken_links"] += 1
     from parser import detect_condition
     cur = await db.conn.execute(
