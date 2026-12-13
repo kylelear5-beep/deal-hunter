@@ -221,6 +221,7 @@ footer{background:var(--surface);border-top:1px solid var(--line);margin-top:36p
   background:linear-gradient(125deg,#1d4ed8 0%,#6d28d9 55%,#be185d 100%);box-shadow:0 24px 60px -28px rgba(76,29,149,.8)}
 .hero .lead{color:rgba(255,255,255,.92)}
 .hero .stat{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}
+a.stat{text-decoration:none}a.stat:hover{text-decoration:underline}
 .hero .stat.live::before{background:#fde68a}
 .hero .tile{background:rgba(255,255,255,.94);border-color:transparent;color:#0b1220}
 .hero .tile small{color:#4a5568}
@@ -815,6 +816,8 @@ def page(title: str, body: str, description: str = "", extra_head: str = "",
     niches = load_niches()
     nav = "".join(f'<a href="{u("/" + n.id + "/")}"{" class=on" if n.id == active else ""}>'
                   f'{e(n.emoji)} {e(n.name.replace(" Deals", ""))}</a>' for n in niches)
+    nav += (f'<a href="{u("/codes/")}"{" class=on" if active == "codes" else ""}>'
+            '🏷️ Codes</a>')
     nav += (f'<a href="{u("/open-box/")}"{" class=on" if active == "open-box" else ""}>'
             '📦 Open Box</a>')
     nav += (f'<a href="{u("/free-trials/")}"{" class=on" if active == "free-trials" else ""}>'
@@ -1245,7 +1248,7 @@ async def build_site(db, out_dir: str | None = None) -> int:
             f"<p class='lead'>Coupon codes, freebies and price drops, found automatically and "
             f"updated every 30 minutes.</p>"
             f'<div class="stats"><span class="stat live">{len(home_deals)} live deals</span>'
-            f'<span class="stat">{n_codes} promo codes</span><span class="stat">{n_stores} stores</span></div>'
+            f'<a class="stat" href="{u("/codes/")}">{n_codes} promo codes →</a><span class="stat">{n_stores} stores</span></div>'
             f'<div class="tiles">{tiles}</div>'
             f'</div>{hero_video()}</div></section>{telegram_box(niches)}{premiums}'
             f"{amazon_section(home_deals)}{featured_section(home_deals)}"
@@ -1268,6 +1271,21 @@ async def build_site(db, out_dir: str | None = None) -> int:
                                                 f"sales and freebies.", active=n.id, path=f"/{n.id}/"))
         urls.append(f"/{n.id}/")
         written += 1
+
+    # Codes page: every live deal with a promo code, newest first (Kyle, Dec 10)
+    codes = sorted((d for d in recent_all.values() if d.get("promo_code")),
+                   key=lambda d: str(d.get("created_at") or ""), reverse=True)[:300]
+    body = ("<h1>🏷️ Today's Promo Codes &amp; Discount Codes</h1><p class='lead'>Every working "
+            "code we have right now, newest first. Tap a code to copy it, then use it at "
+            f"checkout. Updated every 30 minutes. {plural(len(codes), 'live code')}.</p>"
+            f"{filter_bar(len(codes), niches)}{deal_grid(codes)}")
+    _write(root, "codes/index.html",
+           page(f"Today's Promo Codes & Discount Codes | {settings.site_name}", body,
+                "Today's working promo codes and discount codes for Amazon and other stores, "
+                "newest first. Copy a code and save. Updated every 30 minutes.",
+                active="codes", path="/codes/"))
+    urls.append("/codes/")
+    written += 1
 
     # Open box & refurbished page (across every category)
     open_box = sorted((d for d in recent_all.values() if d.get("condition")),
