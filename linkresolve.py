@@ -144,6 +144,17 @@ async def fill_store_link(client: httpx.AsyncClient, deal: dict, click_link: str
     return (await fill_store_link_why(client, deal, click_link))[0]
 
 
+def browser_reason(exc: BaseException) -> str:
+    """A short, readable reason for a browser failure: the error type plus the first part
+    of its message (no web address, no long call log), e.g. 'browser Error: net::ERR_ABORTED'."""
+    msg = str(exc).strip().splitlines()[0] if str(exc).strip() else ""
+    msg = re.split(r"\s+at\s+https?://|\s+Call log", msg)[0]
+    if msg.startswith("Page.goto: "):
+        msg = msg[len("Page.goto: "):]
+    msg = msg.strip()[:60]
+    return f"browser {type(exc).__name__}" + (f": {msg}" if msg else "")
+
+
 async def browser_store_pages(buy_links: list[str], wait_ms: int = 15000,
                               deadline: float | None = None) -> dict[str, tuple]:
     """Open buy links in the bot's real browser (deal sites often block plain lookups).
@@ -174,6 +185,7 @@ async def browser_store_pages(buy_links: list[str], wait_ms: int = 15000,
                 if deadline is not None and time.monotonic() > deadline:
                     out[b] = (None, "out of time")
                     continue
+                before = page.url or ""          # so a failed load never reuses the last page
                 try:
                     await page.goto(b, wait_until="domcontentloaded", timeout=wait_ms)
                     if "slickdeals.net/f/" in b:            # a post: take its buy button
@@ -189,7 +201,13 @@ async def browser_store_pages(buy_links: list[str], wait_ms: int = 15000,
                         pass
                     out[b] = _accept(page.url)
                 except Exception as exc:  # noqa: BLE001
-                    out[b] = (None, f"browser {type(exc).__name__}")
+                    # The store sometimes takes over mid-load and the browser calls that an
+                    # error; if we already left the deal site, that page is the answer.
+                    landed = page.url or ""
+                    if landed.startswith("http") and landed != before and not is_deal_site(landed):
+                        out[b] = _accept(landed)
+                    else:
+                        out[b] = (None, browser_reason(exc))
         finally:
             await browser.close()
     return out
